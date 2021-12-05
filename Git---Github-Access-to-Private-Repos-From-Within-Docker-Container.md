@@ -38,7 +38,8 @@ The following are various options / approaches that may be suitable for some pur
 ### `alpine/git` Recommended Commandline As-is (just mount your home into the container)
 
 ```sh
-% docker run -ti --rm -v ${HOME}:/root -v $(pwd):/git alpine/git clone git@github.com:your-organization/some-private-repo.git
+% docker run -ti --rm -v ${HOME}:/root -v $(pwd):/git alpine/git \
+         clone git@github.com:your-organization/some-private-repo.git
 ```
 
 Pros:
@@ -57,7 +58,10 @@ Cons:
 Prerequisite - you've generated a personal access token and know it's value. For purposes of this example, we'll pretend it's stored in a `GITHUB_TOKEN` variable (you may or may not want to actually do this for real in your situation).
 
 ```sh
-% git config --global url."https://$GITHUB_TOKEN:@github.com/".insteadOf "https://github.com"  # only do this once (per validity period of your token)
+# only do this once (per validity period of your token)
+% git config --global url."https://$GITHUB_TOKEN:@github.com/".insteadOf "https://github.com"
+
+# now execute your git operation(s)
 % docker run -ti --rm -v ${HOME}:/root -v $(pwd):/git alpine/git \
          clone https://github.com/your-organization/some-private-repo.git
 ```
@@ -74,6 +78,7 @@ Cons:
 
 ```sh
 % git config --global url."https://$GITHUB_TOKEN:@github.com/".insteadOf "https://github.com"
+
 % docker run -ti --rm \
          -u $(id -u):$(id -g) \
          -e HOME=/tmp \
