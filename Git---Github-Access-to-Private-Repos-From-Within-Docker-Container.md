@@ -58,7 +58,8 @@ Prerequisite - you've generated a personal access token and know it's value. For
 
 ```sh
 % git config --global url."https://$GITHUB_TOKEN:@github.com/".insteadOf "https://github.com"  # only do this once (per validity period of your token)
-% docker run -ti --rm -v ${HOME}:/root -v $(pwd):/git alpine/git clone https://github.com/your-organization/some-private-repo.git
+% docker run -ti --rm -v ${HOME}:/root -v $(pwd):/git alpine/git \
+         clone https://github.com/your-organization/some-private-repo.git
 ```
 
 Pros:
@@ -73,7 +74,12 @@ Cons:
 
 ```sh
 % git config --global url."https://$GITHUB_TOKEN:@github.com/".insteadOf "https://github.com"
-% docker run -ti --rm -u $(id -u):$(id -g) -e HOME=/tmp -v ${HOME}/.gitconfig:/tmp/.gitconfig -v $(pwd):/git alpine/git https://github.com/your-organization/some-private-repo.git
+% docker run -ti --rm \
+         -u $(id -u):$(id -g) \
+         -e HOME=/tmp \
+         -v ${HOME}/.gitconfig:/tmp/.gitconfig \
+         -v $(pwd):/git alpine/git \
+         https://github.com/your-organization/some-private-repo.git
 ```
 
 - `-u $(id -u):$(id -g)` - to make sure that perms + flags are correct w.r.t. filesystem operations
