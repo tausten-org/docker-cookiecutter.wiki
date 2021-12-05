@@ -114,7 +114,7 @@ Pros:
 Cons:
 - not loving passing the env var into the container
 
-#### Variation - use host-centric parameter expansion for the PAT rather than env var?
+#### Variation - use host-centric parameter expansion for the PAT rather than env var
 
 ```sh
 % docker run -ti --rm \
@@ -125,3 +125,9 @@ Cons:
          config --global url."https://${GITHUB_TOKEN}:@github.com/".insteadOf "https://github.com" \
          && git clone https://github.com/your-organization/some-private-repo.git
 ```
+
+### Github Credential Manager - Proxy Host's Credential Manager to Container?
+
+VSCode's devcontainer mechanism includes a magic javascript "credential manager" in combo with VSCode's own host-to-container channel to automatically delegate any in-container credential manager request to the host's credential manager. It may be worth digging in deeper to see if something similar can be accomplished if folks don't like to use the PATs.
+
+TODO: Figure this out...
