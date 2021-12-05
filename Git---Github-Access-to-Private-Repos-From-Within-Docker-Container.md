@@ -73,6 +73,7 @@ Pros:
 
 Cons:
 - same con around mounting home dir as in the baseline `alpine/git` Recommended Commandline
+- your PAT will be sitting at rest in plaintext in your ${HOME}/.gitconfig file on host machine
 
 #### Variation - just mount the host user's `.gitconfig`
 
@@ -84,9 +85,43 @@ Cons:
          -e HOME=/tmp \
          -v ${HOME}/.gitconfig:/tmp/.gitconfig \
          -v $(pwd):/git alpine/git \
-         https://github.com/your-organization/some-private-repo.git
+         clone https://github.com/your-organization/some-private-repo.git
 ```
 
 - `-u $(id -u):$(id -g)` - to make sure that perms + flags are correct w.r.t. filesystem operations
 - `-e HOME=/tmp` - makes a guaranteed-writable folder the "home" for our overridden user (i.e. `/root` is no longer accessible)
 - `-v ${HOME}/.gitconfig:/tmp/.gitconfig` - mount just the `.gitconfig` instead of the entire host home folder
+
+### Github Personal Access Token - via `-e GITHUB_TOKEN=` on `docker run`
+
+If you don't want an extra copy of your PAT sitting in plaintext at rest on your host machine, and you have the ability to obtain it on demand securely when executing the docker command, you can pass it into the container via an env var..  and then do something within the container to prep the config.
+
+```sh
+% docker run -ti --rm \
+         -u $(id -u):$(id -g) \
+         -e GITHUB_TOKEN=${GITHUB_TOKEN} \
+         -e HOME=/tmp \
+         --tmpfs /tmp \
+         -v $(pwd):/git alpine/git \
+         config --global url."https://$GITHUB_TOKEN:@github.com/".insteadOf "https://github.com" \
+         && git clone https://github.com/your-organization/some-private-repo.git
+```
+
+Pros:
+- your PAT's not in any (extra) filesystem files at rest
+- can be aliased
+
+Cons:
+- not loving passing the env var into the container
+
+#### Variation - use host-centric parameter expansion for the PAT rather than env var?
+
+```sh
+% docker run -ti --rm \
+         -u $(id -u):$(id -g) \
+         -e HOME=/tmp \
+         --tmpfs /tmp \
+         -v $(pwd):/git alpine/git \
+         config --global url."https://${GITHUB_TOKEN}:@github.com/".insteadOf "https://github.com" \
+         && git clone https://github.com/your-organization/some-private-repo.git
+```
