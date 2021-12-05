@@ -131,3 +131,13 @@ Cons:
 VSCode's devcontainer mechanism includes a magic javascript "credential manager" in combo with VSCode's own host-to-container channel to automatically delegate any in-container credential manager request to the host's credential manager. It may be worth digging in deeper to see if something similar can be accomplished if folks don't like to use the PATs.
 
 TODO: Figure this out...
+
+## References
+
+Some links I'd found while investigating this issue. NOTE: Several of these actually do the unwise thing of effectively baking creds into docker image layers, so read through these with caution.
+
+- https://medium.com/paperchain/fetching-private-github-repos-from-a-docker-container-273f25ec5a74
+- https://docs.docker.com/develop/develop-images/build_enhancements/#new-docker-build-secret-information
+- https://stackoverflow.com/questions/66589291/github-access-with-2fa-inside-remote-docker-container
+- https://newbedev.com/how-to-clone-a-git-repository-from-a-docker-container
+- https://docs.docker.com/storage/tmpfs/
