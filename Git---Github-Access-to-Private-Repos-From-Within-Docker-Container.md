@@ -35,7 +35,7 @@ The following will be considered while weighing options:
 
 The following are various options / approaches that may be suitable for some purposes, may not be for others, and may or may not completely operate within our constraints.
 
-### `alpine/git` Recommended Commandline As-is
+### `alpine/git` Recommended Commandline As-is (just mount your home into the container)
 
 ```sh
 % docker run -ti --rm -v ${HOME}:/root -v $(pwd):/git alpine/git clone git@github.com:your-organization/some-private-repo.git
@@ -52,4 +52,30 @@ Cons:
   - any `git config --global ...` and similar commands will impact your host user's `.gitconfig`
 - still doesn't work seamlessly in 2FA scenario
 
-### TODO...
+### Github Personal Access Token - via host user's .gitconfig
+
+Prerequisite - you've generated a personal access token and know it's value. For purposes of this example, we'll pretend it's stored in a `GITHUB_TOKEN` variable (you may or may not want to actually do this for real in your situation).
+
+```sh
+% git config --global url."https://$GITHUB_TOKEN:@github.com/".insteadOf "https://github.com"  # only do this once (per validity period of your token)
+% docker run -ti --rm -v ${HOME}:/root -v $(pwd):/git alpine/git clone https://github.com/your-organization/some-private-repo.git
+```
+
+Pros:
+- works in 2FA-enabled scenarios
+- can be as granular as you need with the `.insteadOf` (including using different tokens for different organizations, etc...)
+- all the pros from the baseline `alpine/git` Recommended Commandline
+
+Cons:
+- same con around mounting home dir as in the baseline `alpine/git` Recommended Commandline
+
+#### Variation - just mount the host user's `.gitconfig`
+
+```sh
+% git config --global url."https://$GITHUB_TOKEN:@github.com/".insteadOf "https://github.com"
+% docker run -ti --rm -u $(id -u):$(id -g) -e HOME=/tmp -v ${HOME}/.gitconfig:/tmp/.gitconfig -v $(pwd):/git alpine/git https://github.com/your-organization/some-private-repo.git
+```
+
+- `-u $(id -u):$(id -g)` - to make sure that perms + flags are correct w.r.t. filesystem operations
+- `-e HOME=/tmp` - makes a guaranteed-writable folder the "home" for our overridden user (i.e. `/root` is no longer accessible)
+- `-v ${HOME}/.gitconfig:/tmp/.gitconfig` - mount just the `.gitconfig` instead of the entire host home folder
